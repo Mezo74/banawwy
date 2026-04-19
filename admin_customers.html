@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Customers (Live)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700&family=Noto+Serif+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --bg: #f8fbf9; --sidebar: #1e1e2d; --primary: #855300; --secondary: #d48806; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; background: var(--bg); display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--sidebar); color: white; padding: 2rem; display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 0; height: 100vh; }
+        .nav-item { padding: 12px 15px; color: #a2a3b7; text-decoration: none; border-radius: 10px; transition: 0.3s; }
+        .main-content { flex: 1; padding: 2.5rem; }
+        .table-container { background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid #eee; color: #888; font-size: 0.8rem; }
+        td { padding: 15px; border-bottom: 1px solid #f5f5f5; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #555; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2 style="color:var(--secondary); text-align:center; margin-bottom:2rem;">BANAWY</h2>
+        <a href="admin.html" class="nav-item">Analytics</a>
+        <a href="admin_products.html" class="nav-item">Products</a>
+        <a href="admin_orders.html" class="nav-item">Orders</a>
+        <a href="admin_customers.html" class="nav-item active">Customers</a>
+    </div>
+    <main class="main-content">
+        <h1>Live Customer Directory</h1>
+        <div class="table-container"><table><thead><tr><th style="width:50px;"></th><th>Name / Phone</th><th>Orders</th><th>Join Date</th></tr></thead><tbody id="customersBody"></tbody></table></div>
+    </main>
+    <script>
+        if (sessionStorage.getItem('admin_auth') !== 'true') window.location.href = 'admin_login.html';
+        const _supabase = window.supabase.createClient('https://lehrkmttnsltterlcddm.supabase.co', 'sb_secret_Sofs-g396HOH3tm5X3zklQ_x60NpgxN');
+        async function fetchCustomers() {
+            const { data } = await _supabase.from('customers').select('*').order('join_date', { ascending: false });
+            document.getElementById('customersBody').innerHTML = data.map(c => `<tr><td><div class="avatar">${c.initial}</div></td><td><b>${c.name}</b><br><small>${c.phone}</small></td><td>${c.orders_count}</td><td>${c.join_date}</td></tr>`).join('');
+        }
+        window.onload = fetchCustomers;
+    </script>
+</body>
+</html>

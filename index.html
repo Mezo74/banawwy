@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banawy - Artisanal Cheese | البناوي - أجبان فاخرة</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Noto+Serif+Arabic:wght@400;700&family=Manrope:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --background: #faf9f6; --primary: #855300; --on-background: #1a1c1a; --font-serif: 'Noto Serif', serif; --font-sans: 'Manrope', sans-serif; }
+        [dir="rtl"] { --font-serif: 'Noto Serif Arabic', serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--background); color: var(--on-background); font-family: var(--font-sans); }
+        .en-content { display: block; } .ar-content { display: none; }
+        [dir="rtl"] .en-content { display: none; } [dir="rtl"] .ar-content { display: block; }
+
+        nav { position: fixed; top: 0; width: 100%; padding: 1.2rem 5%; display: flex; justify-content: space-between; align-items: center; background: rgba(250, 249, 246, 0.8); backdrop-filter: blur(10px); z-index: 1000; }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--primary); text-decoration: none; font-family: var(--font-serif); }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: var(--on-background); font-weight: 600; font-size: 0.9rem; transition: 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+        .lang-switcher { display: flex; background: #e3e2e0; padding: 4px; border-radius: 50px; cursor: pointer; }
+        .lang-btn { padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 800; }
+        .lang-btn.active { background: var(--primary); color: white; }
+
+        .hero { height: 100vh; display: flex; align-items: center; padding: 10%; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1486297678162-ad2a19b05840?w=2000') center/cover; color: white; text-align: center; justify-content: center; }
+        .hero h1 { font-size: 5rem; line-height: 1.1; margin-bottom: 2rem; font-family: var(--font-serif); }
+        .btn-primary { display: inline-block; padding: 1.2rem 3rem; background: var(--primary); color: white; text-decoration: none; border-radius: 50px; font-weight: 700; font-size: 1.1rem; transition: 0.3s; }
+        .btn-primary:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">BANAWY</a>
+        <div class="nav-links">
+            <a href="store.html"><span class="en-content">Products</span><span class="ar-content">المنتجات</span></a>
+            <a href="about.html"><span class="en-content">About</span><span class="ar-content">من نحن</span></a>
+            <a href="track.html"><span class="en-content">Track Order</span><span class="ar-content">متابعة طلبي</span></a>
+        </div>
+        <div class="lang-switcher" id="langSwitcher">
+            <div id="btn-en" class="lang-btn active">EN</div>
+            <div id="btn-ar" class="lang-btn">AR</div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div>
+            <h1 class="serif">
+                <span class="en-content">Aged to Perfection.<br>Crafted for Connoisseurs.</span>
+                <span class="ar-content">عُتّقت حتى الكمال.<br>صُنعت لمتذوقي الفن.</span>
+            </h1>
+            <a href="store.html" class="btn-primary">
+                <span class="en-content">View Collection</span><span class="ar-content">تصفح التشكيلة</span>
+            </a>
+        </div>
+    </header>
+
+    <script>
+        // No direct DB call needed on home anymore since we have store.html
+        function setLanguage(lang) {
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            localStorage.setItem('pref-lang', lang);
+            syncLangDisplay();
+        }
+
+        function syncLangDisplay() {
+            const lang = localStorage.getItem('pref-lang') || 'en';
+            document.querySelectorAll('.en-content').forEach(e => e.style.display = lang === 'en' ? 'block' : 'none');
+            document.querySelectorAll('.ar-content').forEach(e => e.style.display = lang === 'ar' ? 'block' : 'none');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+        }
+
+        document.getElementById('langSwitcher').addEventListener('click', () => {
+            const current = localStorage.getItem('pref-lang') || 'en';
+            setLanguage(current === 'en' ? 'ar' : 'en');
+        });
+
+        window.onload = () => {
+            const saved = localStorage.getItem('pref-lang');
+            if (saved) setLanguage(saved);
+        };
+    </script>
+</body>
+</html>

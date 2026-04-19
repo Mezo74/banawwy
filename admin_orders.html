@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Orders (Live)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700&family=Noto+Serif+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --bg: #f8fbf9; --sidebar: #1e1e2d; --primary: #855300; --secondary: #d48806; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Manrope', sans-serif; background: var(--bg); display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: var(--sidebar); color: white; padding: 2rem; display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 0; height: 100vh; }
+        .nav-item { padding: 12px 15px; color: #a2a3b7; text-decoration: none; border-radius: 10px; transition: 0.3s; }
+        .nav-item.active { background: rgba(255,255,255,0.1); color: white; }
+        .main-content { flex: 1; padding: 2.5rem; }
+        .table-container { background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid #eee; color: #888; font-size: 0.8rem; }
+        td { padding: 15px; border-bottom: 1px solid #f5f5f5; }
+        .status { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .status-ready { background: #e8f5e9; color: #2e7d32; }
+        .status-pending { background: #fff3e0; color: #ef6c00; }
+        .btn-reply { background: var(--primary); color: white; padding: 5px 10px; border-radius: 5px; border: none; cursor: pointer; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 15px; width: 400px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2 style="color:var(--secondary); text-align:center; margin-bottom:2rem;">BANAWY</h2>
+        <a href="admin.html" class="nav-item">Analytics</a>
+        <a href="admin_products.html" class="nav-item">Products</a>
+        <a href="admin_orders.html" class="nav-item active">Orders</a>
+        <a href="admin_customers.html" class="nav-item">Customers</a>
+    </div>
+    <main class="main-content">
+        <h1>Live Order Management</h1>
+        <div class="table-container"><table><thead><tr><th>ID</th><th>Customer</th><th>Product</th><th>Status</th><th>Action</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+    </main>
+    <div class="modal" id="replyModal"><div class="modal-content"><h3>Update Status</h3><button class="btn-reply" style="width:100%; margin-bottom:5px;" onclick="updateOrder('Ready', 'Order is ready!')">Ready</button><button class="btn-reply" style="width:100%; margin-bottom:5px;" onclick="updateOrder('Delivered', 'Delivered!')">Delivered</button><button class="btn-reply" style="width:100%; background:#eee; color:#333;" onclick="closeModal()">Close</button></div></div>
+    <script>
+        if (sessionStorage.getItem('admin_auth') !== 'true') window.location.href = 'admin_login.html';
+        const _supabase = window.supabase.createClient('https://lehrkmttnsltterlcddm.supabase.co', 'sb_secret_Sofs-g396HOH3tm5X3zklQ_x60NpgxN');
+        let selId = null;
+        async function fetchOrders() {
+            const { data } = await _supabase.from('orders').select('*').order('date', { ascending: false });
+            document.getElementById('ordersBody').innerHTML = data.map(o => `<tr><td><b>${o.id}</b></td><td>${o.customer}<br><small>${o.phone}</small></td><td>${o.productEn}</td><td><span class="status status-${o.status.toLowerCase()}">${o.status}</span></td><td><button class="btn-reply" onclick="openModal('${o.id}')">Action</button></td></tr>`).join('');
+        }
+        function openModal(id) { selId = id; document.getElementById('replyModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('replyModal').style.display = 'none'; }
+        async function updateOrder(status, msg) { await _supabase.from('orders').update({ status, adminReply: msg }).eq('id', selId); closeModal(); fetchOrders(); }
+        window.onload = fetchOrders;
+    </script>
+</body>
+</html>

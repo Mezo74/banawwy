@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Banawy (Live)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Noto+Serif+Arabic:wght@400;700&family=Manrope:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --background: #faf9f6; --primary: #855300; --on-background: #1a1c1a; --font-serif: 'Noto Serif', serif; --font-sans: 'Manrope', sans-serif; }
+        [dir="rtl"] { --font-serif: 'Noto Serif Arabic', serif; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--background); color: var(--on-background); font-family: var(--font-sans); padding-top: 100px; }
+        .en-content { display: block; } .ar-content { display: none; }
+        [dir="rtl"] .en-content { display: none; } [dir="rtl"] .ar-content { display: block; }
+
+        nav { position: fixed; top: 0; width: 100%; padding: 1.2rem 5%; display: flex; justify-content: space-between; align-items: center; background: rgba(250, 249, 246, 0.8); backdrop-filter: blur(10px); z-index: 1000; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .logo { font-size: 1.8rem; font-weight: 700; color: var(--primary); text-decoration: none; font-family: var(--font-serif); }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: #333; font-weight: 600; font-size: 0.9rem; }
+
+        .product-container { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 100px); }
+        .product-image { background-size: cover; background-position: center; }
+        .product-info { padding: 5rem; display: flex; flex-direction: column; justify-content: center; }
+        .product-info h1 { font-size: 4rem; margin-bottom: 1rem; color: var(--primary); }
+        .price { font-size: 2.5rem; font-weight: 700; margin-bottom: 2rem; }
+        .btn { display: inline-block; padding: 1.2rem 3rem; background: var(--primary); color: white; border: none; border-radius: 50px; font-weight: 700; cursor: pointer; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .modal-content { background: white; padding: 3rem; border-radius: 20px; width: 450px; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">BANAWY</a>
+        <div class="nav-links">
+            <a href="store.html"><span class="en-content">Products</span><span class="ar-content">المنتجات</span></a>
+            <a href="about.html"><span class="en-content">About</span><span class="ar-content">من نحن</span></a>
+            <a href="track.html"><span class="en-content">Track Order</span><span class="ar-content">متابعة طلبي</span></a>
+        </div>
+    </nav>
+
+    <main class="product-container" id="productDetail">
+        <div class="product-image" id="pImg"></div>
+        <div class="product-info">
+            <h1 class="serif" id="pTitle">Loading...</h1>
+            <div class="price" id="pPrice"></div>
+            <button class="btn" onclick="openBooking()">Book Now</button>
+        </div>
+    </main>
+
+    <div class="modal" id="bookingModal">
+        <div class="modal-content">
+            <h2 class="serif" style="margin-bottom:1.5rem;">Booking Details</h2>
+            <form id="bookingForm">
+                <div class="form-group"><label>Full Name</label><input type="text" id="custName" required></div>
+                <div class="form-group"><label>Phone</label><input type="tel" id="custPhone" required></div>
+                <div class="form-group"><label>Address</label><input type="text" id="custAddress" required></div>
+                <div style="display:flex; gap:10px; margin-top:2rem;">
+                    <button type="button" class="btn" style="background:#eee; color:#333;" onclick="closeBooking()">Cancel</button>
+                    <button type="submit" class="btn">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const _supabase = window.supabase.createClient('https://lehrkmttnsltterlcddm.supabase.co', 'sb_secret_Sofs-g396HOH3tm5X3zklQ_x60NpgxN');
+        let currentP = null;
+
+        async function loadProduct() {
+            const id = new URLSearchParams(window.location.search).get('id');
+            const { data, error } = await _supabase.from('products').select('*').eq('id', id).single();
+            if (error) return console.error('Supabase Error:', error);
+            currentP = data;
+            document.getElementById('pTitle').innerHTML = `<span class="en-content">${data.nameEn}</span><span class="ar-content">${data.nameAr}</span>`;
+            document.getElementById('pPrice').innerText = `${data.price} EGP`;
+            document.getElementById('pImg').style.backgroundImage = `url('${data.img}')`;
+            syncLangDisplay();
+        }
+
+        function openBooking() { document.getElementById('bookingModal').style.display = 'flex'; }
+        function closeBooking() { document.getElementById('bookingModal').style.display = 'none'; }
+
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const order = {
+                id: '#' + Math.floor(Math.random() * 9000 + 1000),
+                customer: document.getElementById('custName').value,
+                phone: document.getElementById('custPhone').value,
+                address: document.getElementById('custAddress').value,
+                productEn: currentP.nameEn, productAr: currentP.nameAr, price: currentP.price,
+                date: new Date().toLocaleDateString(), status: 'Pending', statusAr: 'قيد المراجعة'
+            };
+            await _supabase.from('orders').insert([order]);
+            
+            // Upsert Customer logic using Supabase
+            const { data: cust } = await _supabase.from('customers').select('*').eq('phone', order.phone).single();
+            if (cust) {
+                await _supabase.from('customers').update({ orders_count: cust.orders_count + 1 }).eq('phone', order.phone);
+            } else {
+                await _supabase.from('customers').insert([{
+                    phone: order.phone, name: order.customer, orders_count: 1, 
+                    join_date: new Date().toLocaleDateString(), initial: order.customer.charAt(0).toUpperCase()
+                }]);
+            }
+
+            alert('Order Received! / تم استلام طلبك!');
+            window.location.href = 'store.html';
+        });
+
+        function syncLangDisplay() {
+            const lang = localStorage.getItem('pref-lang') || 'en';
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('.en-content').forEach(e => e.style.display = lang === 'en' ? 'block' : 'none');
+            document.querySelectorAll('.ar-content').forEach(e => e.style.display = lang === 'ar' ? 'block' : 'none');
+        }
+
+        window.onload = loadProduct;
+    </script>
+</body>
+</html>
